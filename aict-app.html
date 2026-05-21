@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AICT – Mobile App Development Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --card: #15151f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%;
+    left: -20%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulse 8s ease-in-out infinite alternate;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%;
+    right: -10%;
+    width: 50vw;
+    height: 50vw;
+    background: radial-gradient(circle, rgba(255,101,132,0.09) 0%, transparent 70%);
+    pointer-events: none;
+    animation: pulse 10s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -0.5px;
+  }
+  .logo-text span { color: var(--accent); }
+  .badge {
+    margin-left: auto;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 52px 24px 36px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(67,233,123,0.1);
+    border: 1px solid rgba(67,233,123,0.25);
+    color: var(--accent3);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.9rem, 7vw, 2.8rem);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 14px;
+  }
+  .hero h1 .hl {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    max-width: 420px;
+    margin-bottom: 28px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 80px;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* Progress bar */
+  .progress-section {
+    padding: 0 24px 28px;
+    position: relative; z-index: 1;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  /* Nav pills */
+  .nav-pills {
+    padding: 0 24px 24px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: relative; z-index: 1;
+  }
+  .nav-pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .pill.active, .pill:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Steps */
+  .steps {
+    padding: 0 24px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative; z-index: 1;
+  }
+
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s;
+    cursor: pointer;
+    animation: fadeUp 0.5s ease both;
+  }
+  .step-card:hover { border-color: rgba(108,99,255,0.4); transform: translateY(-2px); }
+  .step-card.open { border-color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .step-card:nth-child(1) { animation-delay: 0.05s; }
+  .step-card:nth-child(2) { animation-delay: 0.1s; }
+  .step-card:nth-child(3) { animation-delay: 0.15s; }
+  .step-card:nth-child(4) { animation-delay: 0.2s; }
+  .step-card:nth-child(5) { animation-delay: 0.25s; }
+  .step-card:nth-child(6) { animation-delay: 0.3s; }
+  .step-card:nth-child(7) { animation-delay: 0.35s; }
+
+  .step-header {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .step-icon {
+    width: 44px; height: 44px;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .step-meta { flex: 1; }
+  .step-num {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+  }
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 2px;
+  }
+  .step-arrow {
+    color: var(--muted);
+    font-size: 1rem;
+    transition: transform 0.3s;
+  }
+  .step-card.open .step-arrow { transform: rotate(90deg); color: var(--accent); }
+
+  .step-body {
+    display: none;
+    padding: 0 20px 20px 78px;
+    animation: fadeIn 0.25s ease;
+  }
+  .step-card.open .step-body { display: block; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .step-body p {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .tag {
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.2);
+    color: #a89cff;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .tag.green {
+    background: rgba(67,233,123,0.1);
+    border-color: rgba(67,233,123,0.2);
+    color: #7ffaad;
+  }
+  .tag.pink {
+    background: rgba(255,101,132,0.1);
+    border-color: rgba(255,101,132,0.2);
+    color: #ff9aaf;
+  }
+
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .checklist li::before {
+    content: '✦';
+    color: var(--accent);
+    font-size: 0.7rem;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Complete button */
+  .complete-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(67,233,123,0.25);
+    background: rgba(67,233,123,0.08);
+    color: var(--accent3);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: fit-content;
+  }
+  .complete-btn:hover { background: rgba(67,233,123,0.15); }
+  .complete-btn.done {
+    background: rgba(67,233,123,0.2);
+    border-color: var(--accent3);
+  }
+
+  /* Tech stack */
+  .tech-section {
+    padding: 0 24px 40px;
+    position: relative; z-index: 1;
+  }
+  .section-heading {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .tech-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tech-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    transition: border-color 0.2s;
+  }
+  .tech-card:hover { border-color: rgba(108,99,255,0.35); }
+  .tech-icon { font-size: 22px; margin-bottom: 8px; }
+  .tech-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 4px;
+  }
+  .tech-desc { font-size: 0.73rem; color: var(--muted); line-height: 1.5; }
+
+  /* Bottom tip */
+  .tip-box {
+    margin: 0 24px 40px;
+    background: linear-gradient(135deg, rgba(108,99,255,0.12), rgba(255,101,132,0.08));
+    border: 1px solid rgba(108,99,255,0.25);
+    border-radius: 18px;
+    padding: 20px;
+    position: relative; z-index: 1;
+  }
+  .tip-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .tip-box p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--text);
+  }
+  .tip-box strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">📱</div>
+  <div class="logo-text">AICT <span>Assignment</span></div>
+  <div class="badge">GUIDE</div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">✦ Information & Communication Technology</div>
+  <h1>Mobile App<br><span class="hl">Development</span><br>Process</h1>
+  <p>Sir ki assignment ke liye — ek complete step-by-step guide mobile app banane ka poora process samajhne ke liye.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Phases</div></div>
+    <div class="stat"><div class="stat-num">SDLC</div><div class="stat-label">Model</div></div>
+    <div class="stat"><div class="stat-num">ICT</div><div class="stat-label">Subject</div></div>
+  </div>
+</section>
+
+<section class="progress-section">
+  <div class="progress-label">
+    <span>Progress</span>
+    <span id="prog-text">0 / 7 completed</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="prog-fill"></div>
+  </div>
+</section>
+
+<div class="nav-pills">
+  <div class="pill active">All Steps</div>
+  <div class="pill">Planning</div>
+  <div class="pill">Design</div>
+  <div class="pill">Development</div>
+  <div class="pill">Testing</div>
+</div>
+
+<section class="steps" id="steps-container">
+
+  <!-- Step 1 -->
+  <div class="step-card" onclick="toggle(this)">
+    <div class="step-header">
+      <div class="step-icon" style="background:rgba(108,99,255,0.15)">📋</div>
+      <div class="step-meta">
+        <div class="step-num">Phase 01</div>
+        <div class="step-title">Idea & Planning</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <div class="step-body">
+      <p>Sabse pehle apni app ka idea clear karo. Yeh sabse zaroori phase hai — bina planning ke development fail ho jata hai.</p>
+      <ul class="checklist">
+        <li>Problem identify karo — app kya solve karega?</li>
+        <li>Target users decide karo (students, public, etc.)</li>
+        <li>Features ki list banao (must-have vs nice-to-have)</li>
+        <li>Platform choose karo — Android / iOS / Both</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag">Problem Statement</span>
+        <span class="tag green">Requirement Gathering</span>
+        <span class="tag pink">Feasibility Study</span>
+      </div>
+      <button class="complete-btn" onclick="markDone(event, this)">✦ Mark Complete</button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step-card" onclick="toggle(this)">
+    <div class="step-header">
+      <div class="step-icon" style="background:rgba(255,101,132,0.15)">🔍</div>
+      <div class="step-meta">
+        <div class="step-num">Phase 02</div>
+        <div class="step-title">Research & Analysis</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <div class="step-body">
+      <p>Market research karo aur dekho ke similar apps pehle se exist karte hain ya nahi. Competitors ka analysis karo.</p>
+      <ul class="checklist">
+        <li>Competitor apps analyze karo (Play Store pe dekho)</li>
+        <li>User surveys / interviews karo</li>
+        <li>Technology stack decide karo</li>
+        <li>Budget aur timeline estimate karo</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag">Competitor Analysis</span>
+        <span class="tag green">User Research</span>
+        <span class="tag">Market Study</span>
+      </div>
+      <button class="complete-btn" onclick="markDone(event, this)">✦ Mark Complete</button>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step-card" onclick="toggle(this)">
+    <div class="step-header">
+      <div class="step-icon" style="background:rgba(67,233,123,0.15)">✏️</div>
+      <div class="step-meta">
+        <div class="step-num">Phase 03</div>
+        <div class="step-title">UI/UX Design</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <div class="step-body">
+      <p>App ka visual design aur user experience plan karo. Wireframes se shuru karo phir high-fidelity mockups banao.</p>
+      <ul class="checklist">
+        <li>Wireframes — paper pe screens sketch karo</li>
+        <li>User Flow Diagram banao</li>
+        <li>Figma ya Adobe XD mein design karo</li>
+        <li>Colors, fonts, icons decide karo</li>
+        <li>Prototype banao testing ke liye</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag pink">Wireframe</span>
+        <span class="tag">Figma</span>
+        <span class="tag green">Prototype</span>
+        <span class="tag">User Flow</span>
+      </div>
+      <button class="complete-btn" onclick="markDone(event, this)">✦ Mark Complete</button>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step-card" onclick="toggle(this)">
+    <div class="step-header">
+      <div class="step-icon" style="background:rgba(108,99,255,0.2)">💻</div>
+      <div class="step-meta">
+        <div class="step-num">Phase 04</div>
+        <div class="step-title">Development / Coding</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <div class="step-body">
+      <p>Actual coding phase — yahan app ko real banaaya jata hai. Frontend aur backend dono develop hote hain.</p>
+      <ul class="checklist">
+        <li>Frontend — screens aur UI code karo</li>
+        <li>Backend — server aur database setup karo</li>
+        <li>APIs integrate karo</li>
+        <li>Git se version control karo</li>
+        <li>Feature by feature develop karo</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag">Flutter</span>
+        <span class="tag green">Firebase</span>
+        <span class="tag pink">React Native</span>
+        <span class="tag">Android Studio</span>
+        <span class="tag">Git</span>
+      </div>
+      <button class="complete-btn" onclick="markDone(event, this)">✦ Mark Complete</button>
+    </div>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="step-card" onclick="toggle(this)">
+    <div class="step-header">
+      <div class="step-icon" style="background:rgba(255,200,50,0.15)">🧪</div>
+      <div class="step-meta">
+        <div class="step-num">Phase 05</div>
+        <div class="step-title">Testing & QA</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <div class="step-body">
+      <p>App ko release se pehle thoroughly test karo. Bugs dhundo, performance check karo, aur user feedback lo.</p>
+      <ul class="checklist">
+        <li>Unit Testing — har function test karo</li>
+        <li>Integration Testing — features mil ke test karo</li>
+        <li>User Acceptance Testing (UAT)</li>
+        <li>Performance & Speed testing</li>
+        <li>Bug fixing aur re-testing</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag pink">Unit Test</span>
+        <span class="tag">UAT</span>
+        <span class="tag green">Bug Fixing</span>
+        <span class="tag">QA</span>
+      </div>
+      <button class="complete-btn" onclick="markDone(event, this)">✦ Mark Complete</button>
+    </div>
+  </div>
+
+  <!-- Step 6 -->
+  <div class="step-card" onclick="toggle(this)">
+    <div class="step-header">
+      <div class="step-icon" style="background:rgba(255,101,132,0.15)">🚀</div>
+      <div class="step-meta">
+        <div class="step-num">Phase 06</div>
+        <div class="step-title">Deployment / Launch</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <div class="step-body">
+      <p>App test ho gaya — ab launch karne ka waqt! Store pe publish karo aur users tak pohunchao.</p>
+      <ul class="checklist">
+        <li>APK / IPA build karo (release version)</li>
+        <li>Google Play Store ya App Store pe submit karo</li>
+        <li>App description, screenshots, icon add karo</li>
+        <li>User documentation / manual likho</li>
+        <li>Launch announcement karo</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag green">Play Store</span>
+        <span class="tag">App Store</span>
+        <span class="tag pink">APK Build</span>
+        <span class="tag">Documentation</span>
+      </div>
+      <button class="complete-btn" onclick="markDone(event, this)">✦ Mark Complete</button>
+    </div>
+  </div>
+
+  <!-- Step 7 -->
+  <div class="step-card" onclick="toggle(this)">
+    <div class="step-header">
+      <div class="step-icon" style="background:rgba(67,233,123,0.15)">🔄</div>
+      <div class="step-meta">
+        <div class="step-num">Phase 07</div>
+        <div class="step-title">Maintenance & Updates</div>
+      </div>
+      <div class="step-arrow">›</div>
+    </div>
+    <div class="step-body">
+      <p>App launch ke baad khatam nahi hota — regular updates aur maintenance zaroori hai long-term success ke liye.</p>
+      <ul class="checklist">
+        <li>User feedback monitor karo</li>
+        <li>Bugs aur crashes fix karo</li>
+        <li>Naye features add karo</li>
+        <li>OS updates ke sath compatible raho</li>
+        <li>Performance optimize karte raho</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag">Updates</span>
+        <span class="tag green">Feedback Loop</span>
+        <span class="tag pink">Optimization</span>
+      </div>
+      <button class="complete-btn" onclick="markDone(event, this)">✦ Mark Complete</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- Tech Stack -->
+<section class="tech-section">
+  <div class="section-heading">Technologies Used</div>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-icon">🦋</div>
+      <div class="tech-name">Flutter</div>
+      <div class="tech-desc">Cross-platform app banao ek hi codebase se</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🔥</div>
+      <div class="tech-name">Firebase</div>
+      <div class="tech-desc">Backend, Auth aur Database ek saath</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">⚛️</div>
+      <div class="tech-name">React Native</div>
+      <div class="tech-desc">JavaScript se mobile apps banao</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🎨</div>
+      <div class="tech-name">Figma</div>
+      <div class="tech-desc">UI/UX design aur prototyping tool</div>
+    </div>
+  </div>
+</section>
+
+<!-- Tip -->
+<div class="tip-box">
+  <div class="tip-label">✦ Assignment Tip</div>
+  <p>Apni assignment mein <strong>SDLC (Software Development Life Cycle)</strong> ka naam zaroor likhna — yeh 7 phases usi ka hissa hain. ICT mein yeh ek important concept hai jo app development ka poora framework deta hai.</p>
+</div>
+
+<script>
+  function toggle(card) {
+    card.classList.toggle('open');
+  }
+
+  let completed = 0;
+  function markDone(e, btn) {
+    e.stopPropagation();
+    if (!btn.classList.contains('done')) {
+      btn.classList.add('done');
+      btn.textContent = '✓ Completed!';
+      completed++;
+    } else {
+      btn.classList.remove('done');
+      btn.textContent = '✦ Mark Complete';
+      completed--;
+    }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = (completed / 7) * 100;
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-text').textContent = completed + ' / 7 completed';
+  }
+</script>
+</body>
+</html>
